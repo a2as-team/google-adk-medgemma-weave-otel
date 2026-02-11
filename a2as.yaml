@@ -1,0 +1,241 @@
+manifest:
+  version: "0.1.3"
+  schema: https://a2as.org/cert/schema
+  subject:
+    name: xprilion/google-adk-medgemma-weave-otel
+    source: https://github.com/xprilion/google-adk-medgemma-weave-otel
+    branch: main
+    commit: "0c6bbc9c"
+    scope: [doctor_agent/agent.py, gemma_agent/agent.py, nothing_agent/agent.py, qwen_agent/agent.py, trace_agent/agent.py]
+  issued:
+    by: A2AS.org
+    at: '2026-02-11T16:34:17Z'
+    url: https://a2as.org/certified/agents/xprilion/google-adk-medgemma-weave-otel
+  signatures:
+    digest: sha256:TaWnKqROap5Psxrz7Z6oUOGZIF0pWLqm8TTDab-QSUU
+    key: ed25519:JAcGTqw25JQRQ0ZiqDZSLfsF7lEafbqTwuJ6RKz0j7Y
+    sig: ed25519:vguc6qt516E3hUrkZFqAMNdlOf06jSCUqwFp_4bgunLDSM3DqdzlqUnzbpnM2wIEfs4J1ZAqt9HcyjG_LS9tCg
+
+agents:
+  root_agent.0:
+    type: instance
+    models: ['ollama/medgemma-x4:latest']
+    tools: [search_medical_info, get_medical_guidelines, get_drug_information, get_symptom_analysis, get_emergency_advice,
+      get_health_tips]
+    params:
+      name: gemma_agent
+      description: A medical assistant agent that can search for medical information, provide health advice, analyze symptoms,
+        and offer medical guidance using internet search capabilities.
+      instruction: ['You are a helpful medical assistant agent who can answer user questions about health, medical conditions,
+          medications, and provide general medical information. You can search the internet for the latest medical information
+          and guidelines. Always remind users that you are not a substitute for professional medical advice and encourage
+          them to consult with healthcare professionals for serious medical concerns.']
+      instance: root_agent
+  root_agent.1:
+    type: instance
+    models: [gemini-2.0-flash]
+    params:
+      name: nothing_agent
+      description: Agent to do nothing.
+      instruction: [You are a helpful agent who can do nothing.]
+      instance: root_agent
+  root_agent.2:
+    type: instance
+    models: ['ollama_chat/qwen3:1.7b']
+    tools: [search_medical_info, get_medical_guidelines, get_drug_information, get_symptom_analysis, get_emergency_advice,
+      get_health_tips]
+    params:
+      name: qwen_agent
+      description: A medical assistant agent that can search for medical information, provide health advice, analyze symptoms,
+        and offer medical guidance using internet search capabilities.
+      instruction: ['You are a helpful medical assistant agent who can answer user questions about health, medical conditions,
+          medications, and provide general medical information. You can search the internet for the latest medical information
+          and guidelines. Always remind users that you are not a substitute for professional medical advice and encourage
+          them to consult with healthcare professionals for serious medical concerns.']
+      instance: root_agent
+  root_agent.3:
+    type: instance
+    models: [gemini-2.0-flash]
+    tools: [search_medical_info, get_medical_guidelines, get_drug_information, get_symptom_analysis, get_emergency_advice,
+      get_health_tips]
+    params:
+      name: trace_agent
+      description: A medical assistant agent that can search for medical information, provide health advice, analyze symptoms,
+        and offer medical guidance using internet search capabilities.
+      instruction: ['You are a helpful medical assistant agent who can answer user questions about health, medical conditions,
+          medications, and provide general medical information. You can search the internet for the latest medical information
+          and guidelines. Always remind users that you are not a substitute for professional medical advice and encourage
+          them to consult with healthcare professionals for serious medical concerns.']
+      instance: root_agent
+  root_agent.4:
+    type: instance
+    models: [gemini-2.5-flash]
+    tools: [search_medical_info, get_medical_guidelines, get_drug_information, get_symptom_analysis, get_emergency_advice,
+      get_health_tips]
+    params:
+      name: doctor_agent
+      description: A medical assistant agent that can search for medical information, provide health advice, analyze symptoms,
+        and offer medical guidance using internet search capabilities.
+      instruction: ['You are a helpful medical assistant agent who can answer user questions about health, medical conditions,
+          medications, and provide general medical information. You can search the internet for the latest medical information
+          and guidelines. Always remind users that you are not a substitute for professional medical advice and encourage
+          them to consult with healthcare professionals for serious medical concerns.']
+      instance: root_agent
+
+models:
+  gemini-2.0-flash:
+    type: literal
+    agents: [root_agent.1, root_agent.3]
+  gemini-2.5-flash:
+    type: literal
+    agents: [root_agent.4]
+  ollama/medgemma-x4:latest:
+    type: function
+    agents: [root_agent.0]
+    params:
+      wrapper: LiteLlm
+      model: ollama/medgemma-x4:latest
+      api_base: OLLAMA_API_BASE
+  ollama_chat/qwen3:1.7b:
+    type: function
+    agents: [root_agent.2]
+    params:
+      wrapper: LiteLlm
+      model: ollama_chat/qwen3:1.7b
+      api_base: OLLAMA_API_BASE
+
+tools:
+  get_drug_information:
+    type: function
+    agents: [root_agent.0, root_agent.2, root_agent.3, root_agent.4]
+    params:
+      description: "Get information about a specific drug or medication.\n\nArgs:\n    drug_name (str): The name of the drug\
+        \ to search for.\n    \nReturns:\n    dict: Drug information or error message."
+  get_emergency_advice:
+    type: function
+    agents: [root_agent.0, root_agent.2, root_agent.3, root_agent.4]
+    params:
+      description: "Get emergency medical advice for urgent situations.\n\nArgs:\n    emergency (str): Description of the\
+        \ emergency situation.\n    \nReturns:\n    dict: Emergency advice or error message."
+  get_health_tips:
+    type: function
+    agents: [root_agent.0, root_agent.2, root_agent.3, root_agent.4]
+    params:
+      description: "Get general health tips for a specific category.\n\nArgs:\n    category (str): Health category (e.g.,\
+        \ nutrition, exercise, mental health).\n    \nReturns:\n    dict: Health tips or error message."
+  get_medical_guidelines:
+    type: function
+    agents: [root_agent.0, root_agent.2, root_agent.3, root_agent.4]
+    params:
+      description: "Get medical guidelines for a specific condition.\n\nArgs:\n    condition (str): The medical condition\
+        \ to search for guidelines.\n    \nReturns:\n    dict: Medical guidelines or error message."
+  get_symptom_analysis:
+    type: function
+    agents: [root_agent.0, root_agent.2, root_agent.3, root_agent.4]
+    params:
+      description: "Analyze symptoms and provide potential causes.\n\nArgs:\n    symptoms (str): Description of symptoms to\
+        \ analyze.\n    \nReturns:\n    dict: Symptom analysis or error message."
+  search_medical_info:
+    type: function
+    agents: [root_agent.0, root_agent.2, root_agent.3, root_agent.4]
+    params:
+      description: "Search for medical information using Google Programmable Search API.\n\nArgs:\n    query (str): The medical\
+        \ query to search for.\n    \nReturns:\n    dict: Search results or error message."
+
+imports:
+  Agent: google.adk.agents.Agent
+  agent: agent
+  base64: base64
+  LiteLlm: google.adk.models.lite_llm.LiteLlm
+  load_dotenv: dotenv.load_dotenv
+  Optional: typing.Optional
+  os: os
+  OTLPSpanExporter: opentelemetry.exporter.otlp.proto.http.trace_exporter.OTLPSpanExporter
+  requests: requests
+  SimpleSpanProcessor: opentelemetry.sdk.trace.export.SimpleSpanProcessor
+  trace: opentelemetry.trace
+  trace_sdk: opentelemetry.sdk.trace
+  ZoneInfo: zoneinfo.ZoneInfo
+
+functions:
+  get_drug_information:
+    type: sync
+    module: doctor_agent.agent
+    args: [drug_name]
+    params:
+      returns: dict
+  get_emergency_advice:
+    type: sync
+    module: doctor_agent.agent
+    args: [emergency]
+    params:
+      returns: dict
+  get_health_tips:
+    type: sync
+    module: doctor_agent.agent
+    args: [category]
+    params:
+      returns: dict
+  get_medical_guidelines:
+    type: sync
+    module: doctor_agent.agent
+    args: [condition]
+    params:
+      returns: dict
+  get_symptom_analysis:
+    type: sync
+    module: doctor_agent.agent
+    args: [symptoms]
+    params:
+      returns: dict
+  search_medical_info:
+    type: sync
+    module: doctor_agent.agent
+    args: [query]
+    params:
+      returns: dict
+
+variables:
+  GOOGLE_SEARCH_API_KEY:
+    type: env
+    params:
+      caller: [os.getenv]
+      path: [gemma_agent.agent, qwen_agent.agent, trace_agent.agent, doctor_agent.agent]
+  GOOGLE_SEARCH_ENGINE_ID:
+    type: env
+    params:
+      caller: [os.getenv]
+      path: [gemma_agent.agent, qwen_agent.agent, trace_agent.agent, doctor_agent.agent]
+  OLLAMA_API_BASE:
+    type: env
+    params:
+      caller: [os.getenv]
+      path: [gemma_agent.agent, qwen_agent.agent]
+  WANDB_API_KEY:
+    type: env
+    params:
+      caller: [os.environ.get]
+      path: [trace_agent.agent]
+  WANDB_PROJECT_ID:
+    type: env
+    params:
+      caller: [os.environ.get]
+      path: [trace_agent.agent]
+
+networks:
+  customsearch.googleapis.com:
+    type: api
+    actions: [GET]
+    urls: [/customsearch/v1]
+    protocols: [https]
+    ports: ["443"]
+    params:
+      caller: [search_medical_info]
+  trace.wandb.ai:
+    type: api
+    actions: [GET]
+    urls: [/otel/v1/traces]
+    protocols: [https]
+    ports: ["443"]
+    params:
+      caller: [OTLPSpanExporter]
